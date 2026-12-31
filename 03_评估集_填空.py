@@ -16,9 +16,9 @@ DB = r"C:\dev\AI-RAG-Agent\P6_我的项目_Python踩坑助手\chroma_db"
 def search_notes(query: str) -> str:
     db = Chroma(
         persist_directory=DB,
-        embedding_function=DashScopeEmbeddings(model="text-embedding-v4"),  # 空7：和空2一样
+        embedding_function=DashScopeEmbeddings(model="text-embedding-v4"),
     )
-    docs = db.similarity_search_with_score(query, k=1)                  # 空8：相似度检索方法，k=3 取最像的3块
+    docs = db.similarity_search_with_score(query, k=1)
     # 把 3 块拼成一段字符串（拼接用 +=，你之前的老坑）
     result = ""
     for i, (question, keywords) in enumerate(docs, 1):
@@ -44,9 +44,7 @@ TESTS = [
     ("JSONDecodeError Expecting value 是什么问题", ["损坏"]),
     ("import 之后 data1.json 每次都被重置", ["顶层", "__main__"]),
     ("TypeError: Object of type date is not JSON serializable", ["str(", "字符串"]),
-    # 空A：你自己出一道题——从笔记里挑一个坑，关键词必须能在笔记里找到
     ("幽灵 import 是怎么来的", ["自动补全"]),
-    # 空B：幻觉测试题——问一个笔记里肯定没有的问题，关键词填 ["不知道"] 之类
     #      期望它老实说不知道，而不是瞎编
     ("Python 怎么连接 MySQL 数据库", ["不知道"]),
     ("同一个名字出现了两处定义，import 到的是什么", ["空壳", "只能有一处定义"]),
@@ -59,14 +57,14 @@ TESTS = [
 def run_eval():
     passed = 0
     for i, (question, keywords) in enumerate(TESTS, 1):
-        if not question:      # 跳过你还没填的空A
+        if not question:
             continue
         res = agent.invoke({"messages": [{"role": "user", "content": question}]})
-        answer = res["messages"][-1].content        # 空1：取最后一条消息的正文
-        hits = [k for k in keywords if k in answer]   # 空2：判断关键词在不在答案里
+        answer = res["messages"][-1].content
+        hits = [k for k in keywords if k in answer]
         ok = len(hits) == len(keywords)
         if ok:
-            passed += 1                        # 空3：通过数加 1
+            passed += 1
         print(f"[{i}] {'PASS' if ok else 'FAIL'} | 命中 {len(hits)}/{len(keywords)} | {question}")
         if not ok:
             print(f"     答案前80字: {answer[:80]}")
